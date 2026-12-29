@@ -219,17 +219,6 @@ Este PBI é um **conjunto consolidado de PBIs de Scrum** — servindo como templ
 
 ---
 
-## Como usar este arquivo em um novo projeto
-
-1. Copie `docs/PBI-Scrum-Template.md` para a raiz ou `docs/` do novo repositório.
-2. Substitua todas as ocorrências de `[NomeDoProjeto]` pelo nome real do projeto.
-3. Substitua `[PBI-001]` pelo ID do work item criado no Azure DevOps.
-4. Adicione este PBI como o primeiro item do backlog do novo projeto (Sprint 01).
-5. Execute os PBIs na ordem (1 a 10) para configurar o ambiente base.
-6. Nunca comite chaves de API, senhas ou segredos. Nunca use dados reais de clientes em código, testes ou logs.
-
----
-
 ## Referências
 
 - Repositório de exemplo: `Customer.Financial.Planning`
