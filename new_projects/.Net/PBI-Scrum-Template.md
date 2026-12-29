@@ -246,9 +246,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 
 ---
 
-## Referências
+## Complemento
 
-- Repositório de exemplo: `Customer.Financial.Planning`
-- Projeto no Azure DevOps: `Microbots` / Área `Intelligence and Checkout`
-- Sprint de referência: `Sprint 01` (PBIs #3 a #11 e #21)
-- Comando de build/teste: `dotnet build` e `dotnet test`
+- Verificar que foi criado um metodo teste no projeto e testes unitarios no projeto de teste.
+- Verificar ao final se as skills e subagentes rodaram.
