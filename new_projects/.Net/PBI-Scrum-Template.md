@@ -32,6 +32,33 @@ Este PBI é um **conjunto consolidado de PBIs de Scrum** — servindo como templ
 
 ---
 
+## Estrutura Física do Projeto
+
+Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório. As pastas `src/` e `tests/` devem ser refletidas no **Solution Explorer** como *Solution Folders* (pastas de solução) com os mesmos nomes, para que a organização no Visual Studio espelhe a organização no disco.
+
+```text
+[NomeDoProjeto]/
+├── .opencode/                    # Estrutura do harness do Opencode (plugins, skills, agents, config)
+├── src/                          # Todos os projetos de código (API, bibliotecas, etc.)
+│   └── [NomeDoProjeto].Api/      # Primeiro projeto criado pelo agente (API ASP.NET Core)
+├── tests/                        # Todos os tipos de testes (unitários, integração, etc.)
+│   └── [NomeDoProjeto].UnitTests/  # Primeiro projeto de testes unitários criado pelo agente
+├── docs/                         # Documentação (AGENTS.md, handoff, etc.)
+├── .gitignore
+├── opencode.jsonc
+├── README.md
+└── [NomeDoProjeto].sln           # Solução com Solution Folders: src, tests, .opencode
+```
+
+**Regras de organização:**
+1. Qualquer novo projeto de código deve ser criado dentro de `src/`.
+2. Qualquer novo projeto de teste (XUnit, integração, etc.) deve ser criado dentro de `tests/`.
+3. Toda a estrutura do harness do Opencode fica dentro de `.opencode/`.
+4. No Solution Explorer, criar *Solution Folders* chamados `src`, `tests` (e `.opencode` quando desejável) e adicionar os respectivos projetos dentro delas, replicando a estrutura física.
+5. Outros arquivos que o agente julgar necessário (ex.: `AGENTS.md`, `docs/handoff.md`, workflows de CI/CD) podem ser adicionados na raiz ou em `docs/`.
+
+---
+
 ## Passos / Critérios de Aceitação
 
 ### PBI 1 — Create the solution skeleton (Esqueleto da solução)
