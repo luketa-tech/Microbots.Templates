@@ -24,6 +24,10 @@ Este PBI é um **conjunto consolidado de PBIs de Scrum** — servindo como templ
 6. Notas de handoff
 7. Subagente revisor somente leitura
 8. Servidor Azure DevOps MCP
+9. Regras de workflow (PBI, tarefa, commit, push e PR)
+10. Revisão de PR (skill + template)
+11. Contexto compartilhado do ecossistema
+12. Verificação final
 
 **Stack do projeto:**
 - Linguagem: C# (versão mais nova disponível)
@@ -43,11 +47,17 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 │   └── [NomeDoProjeto].Api/      # Primeiro projeto criado pelo agente (API ASP.NET Core)
 ├── tests/                        # Todos os tipos de testes (unitários, integração, etc.)
 │   └── [NomeDoProjeto].UnitTests/  # Primeiro projeto de testes unitários criado pelo agente
-├── docs/                         # Documentação (AGENTS.md, handoff, etc.)
+├── docs/
+│   ├── handoff.md                # Estado atual do trabalho
+│   ├── ecosystem.md              # Projetos relacionados, limites e decisões em aberto
+│   └── workflow/                 # Regras de PBI, tarefa, commit e PR
+├── .azuredevops/pull_request_template.md   # no GitHub: .github/PULL_REQUEST_TEMPLATE.md
+├── .gitattributes
 ├── .gitignore
+├── AGENTS.md                     # Mapa do sistema (na raiz, para o agente carregar sozinho)
 ├── opencode.jsonc
 ├── README.md
-└── [NomeDoProjeto].sln           # Solução com Solution Folders: src, tests, .opencode
+└── [NomeDoProjeto].slnx          # Solução com Solution Folders: src, tests, .opencode
 ```
 
 **Regras de organização:**
@@ -55,7 +65,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 2. Qualquer novo projeto de teste (XUnit, integração, etc.) deve ser criado dentro de `tests/`.
 3. Toda a estrutura do harness do Opencode fica dentro de `.opencode/`.
 4. No Solution Explorer, criar *Solution Folders* chamados `src`, `tests` (e `.opencode` quando desejável) e adicionar os respectivos projetos dentro delas, replicando a estrutura física.
-5. Outros arquivos que o agente julgar necessário (ex.: `AGENTS.md`, `docs/handoff.md`, workflows de CI/CD) podem ser adicionados na raiz ou em `docs/`.
+5. O `AGENTS.md` fica na raiz. Outros arquivos que o agente julgar necessário (ex.: workflows de CI/CD) podem ser adicionados na raiz ou em `docs/`.
 
 ---
 
@@ -67,22 +77,25 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 
 **Passos:**
 1. Pergunte ao desenvolvedor o nome que vai dar ao projeto e guarde em: [NomeDoProjeto].
-2. Crie o repositório no Github e clone-o.
+2. Verifique se a pasta local e o repositório remoto já existem. Se existirem, não sobrescreva arquivos. Se não, crie o repositório e clone-o.
 3. Execute estes comandos na raiz do repositório:
    ```bash
    dotnet new gitignore
-   dotnet new sln -n [NomeDoProjeto]
-   dotnet new classlib -o src/[NomeDoProjeto].Api
+   dotnet new gitattributes
+   dotnet new sln -n [NomeDoProjeto]   # no .NET 10 ou superior gera .slnx
+   dotnet new webapi -controllers -o src/[NomeDoProjeto].Api
    dotnet new xunit -o tests/[NomeDoProjeto].UnitTests
    dotnet sln add src/[NomeDoProjeto].Api tests/[NomeDoProjeto].UnitTests
    dotnet add tests/[NomeDoProjeto].UnitTests reference src/[NomeDoProjeto].Api
    dotnet build
    dotnet test
    ```
-4. Adicione um README com os comandos de build e teste.
-5. Faça commit e push.
+4. Defina em `launchSettings.json` portas que nenhum outro projeto do ecossistema use.
+5. Rode a API e chame um endpoint. Build e testes unitários não detectam erros de inicialização.
+6. Adicione um README com os comandos de build e teste.
+7. Adicione os arquivos ao stage. Faça commit e push somente com a aprovação do desenvolvedor.
 
-**Done when:** Um clone novo do repositório constrói e passa nos testes.
+**Done when:** Um clone novo do repositório constrói, passa nos testes e a API responde.
 
 ---
 
@@ -127,7 +140,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 **O que é:** Uma ação que o agente pode chamar.
 
 **Passos:**
-1. Adicione o plugin do `.opencode/plugins/harness/index.ts` do projeto core de template para `.opencode/plugins`. Ele contém tanto `run_tests` quanto o stop hook, então termine o PBI 5 antes de mesclar.
+1. Copie `new_projects/.Net/index.ts` deste repositório de templates para `.opencode/plugins/harness/index.ts` do novo projeto. Ele contém tanto `run_tests` quanto o stop hook, então termine o PBI 5 antes de mesclar.
 2. Reinicie o Opencode.
 3. Peça ao agente para rodar os testes com todos passando.
 4. Quebre um teste propositalmente e rode-os novamente.
@@ -162,7 +175,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 1. Create `.opencode/skills/develop-feature/SKILL.md`: Read the PBI, plan, implement in small steps, verify.
 2. Create `.opencode/skills/write-tests/SKILL.md`: nomeação, casos extremos, testes unitarios.
 3. Create `.opencode/skills/run-tests/SKILL.md`: use `run_tests`, naming, extreme cases, unit tests.
-4. Give each one a `name` and a clear `description` at the top.
+4. Give each one a `name` and a clear `description` at the top. Put the description in quotes if it contains `: `, or the YAML is invalid.
 5. Test them on a small sample task.
 
 **Done when:** The agent carries the right skill for each task.
@@ -223,7 +236,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 **Passos:**
 1. Leia o guia de setup da Microsoft para o Azure DevOps MCP server.
 2. Adicione o servidor à configuração do Opencode, usando o formato V2.
-3. Faça login com uma conta que tenha apenas o acesso necessário.
+3. Faça login com uma conta que tenha apenas o acesso necessário. Prefira `--authentication azcli` com `az login`, que dispensa token. Com `--authentication pat`, o servidor lê somente a variável `PERSONAL_ACCESS_TOKEN`, com o valor `<email>:<token>` em base64. Para revisar PRs, inclua também o domínio `repositories` e um token com acesso a código.
 4. Peça ao agente para ler um PBI.
 5. Documente o setup, sem credenciais.
 
@@ -243,6 +256,70 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 3. Vincule este PBI ao item de trabalho criado no Azure DevOps para o novo projeto.
 
 **Done when:** O arquivo existe no repositório e é usado como template para novos projetos.
+
+---
+
+### PBI 11 — Add the workflow rules (Regras de workflow)
+
+**User story:** As a developer, I want the PBI, commit, and PR rules in the repository, so that every agent follows them.
+
+**Passos:**
+1. Crie `docs/workflow/pbi-task-commit-pr-rules.md` com estas regras:
+   - Confirme a pasta, a branch e o remote antes de qualquer operação Git.
+   - Trabalhe sempre dentro de um PBI, com tarefas filhas vinculadas e a área correta.
+   - Use branches `pbi/<id>-<descricao-curta>` e mensagens `PBI <id>: <descrição>`.
+   - Adicione as mudanças ao stage, mas só faça commit com aprovação.
+   - Pergunte antes do push e envie para os dois remotes: o principal e o espelho.
+   - Pergunte antes de abrir um PR. Nunca complete (mescle) um PR.
+2. Resuma as regras no `AGENTS.md` e aponte para o arquivo.
+
+**Done when:** O agente prepara uma mudança e para antes do commit.
+
+---
+
+### PBI 12 — Add the PR review (Revisão de PR)
+
+**User story:** As a developer, I want each PR reviewed locally and again on the server, so that problems are caught before the merge.
+
+**Passos:**
+1. Crie `.opencode/skills/reviewer-pr/SKILL.md`, com `name` e `description`. Ela revisa o PR aberto e comenta, mas nunca mescla.
+2. Crie `.azuredevops/pull_request_template.md` (o Azure DevOps não lê `.github/`) e, se houver espelho no GitHub, `.github/PULL_REQUEST_TEMPLATE.md`, com resumo, work items, mudanças, testes e checklist.
+3. No `AGENTS.md`, defina a ordem: subagente `reviewer` antes do PR, skill `reviewer-pr` depois.
+
+**Done when:** O agente usa o revisor certo em cada etapa.
+
+---
+
+### PBI 13 — Add the shared context (Contexto compartilhado)
+
+**User story:** As an agent, I want to know how this project relates to the others, so that I keep its context when the folder changes.
+
+**O que é:** Um arquivo curto que aponta para a fonte de cada informação em vez de copiá-la.
+
+**Passos:**
+1. Crie `docs/ecosystem.md` com:
+   - uma tabela de projetos: responsabilidade, pasta local e estado;
+   - o que este projeto possui e o que **não** possui;
+   - o fluxo entre os serviços e as portas locais;
+   - o caminho do roadmap, mantido em um único repositório;
+   - as decisões em aberto.
+2. No `AGENTS.md`, mande ler esse arquivo antes de mudanças que afetem outro projeto.
+3. Adicione o novo projeto ao `docs/ecosystem.md` dos projetos existentes.
+
+**Done when:** Uma sessão nova, aberta só nesta pasta, explica o papel do projeto e seus limites.
+
+---
+
+### PBI 14 — Verify the setup (Verificação final)
+
+**Passos:**
+1. Rode `dotnet build` e `dotnet test`, e chame um endpoint da API em execução.
+2. Rode `opencode debug agents` e `opencode plugin list`. O `reviewer` e o `microbots.harness` devem aparecer.
+3. Rode `opencode mcp list` ou peça ao agente para ler um PBI, e confirme a conexão com o Azure DevOps.
+4. Procure nomes e caminhos do projeto de origem que tenham sobrado nos arquivos copiados.
+5. Registre no `docs/handoff.md` somente o que foi realmente verificado.
+
+**Done when:** Todos os passos passam, ou a falha está registrada no handoff.
 
 ---
 
