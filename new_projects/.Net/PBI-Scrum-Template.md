@@ -140,7 +140,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
 **O que é:** Uma ação que o agente pode chamar.
 
 **Passos:**
-1. Copie `new_projects/.Net/index.ts` deste repositório de templates para `.opencode/plugins/harness/index.ts` do novo projeto. Ele contém tanto `run_tests` quanto o stop hook, então termine o PBI 5 antes de mesclar.
+1. Copie `new_projects/.Net/index.ts` do repositório https://github.com/luketa-tech/Microbots.Templates para `.opencode/plugins/harness/index.ts` do novo projeto. Ele contém tanto `run_tests` quanto o stop hook, então termine o PBI 5 antes de mesclar.
 2. Reinicie o Opencode.
 3. Peça ao agente para rodar os testes com todos passando.
 4. Quebre um teste propositalmente e rode-os novamente.
@@ -269,7 +269,7 @@ Todo novo projeto deve seguir a estrutura física abaixo na raiz do repositório
    - Trabalhe sempre dentro de um PBI, com tarefas filhas vinculadas e a área correta.
    - Use branches `pbi/<id>-<descricao-curta>` e mensagens `PBI <id>: <descrição>`.
    - Adicione as mudanças ao stage, mas só faça commit com aprovação.
-   - Pergunte antes do push e envie para os dois remotes: o principal e o espelho.
+   - Pergunte antes do push e envie para todos os remotes configurados: o principal e, se houver, o espelho.
    - Pergunte antes de abrir um PR. Nunca complete (mescle) um PR.
 2. Resuma as regras no `AGENTS.md` e aponte para o arquivo.
 
